@@ -1,5 +1,21 @@
 import Foundation
 
+enum AppThemeMode: String, Codable, CaseIterable, Identifiable {
+    case system = "system"
+    case light = "light"
+    case dark = "dark"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .system: return "Theo hệ thống (Mặc định)"
+        case .light: return "Giao diện sáng"
+        case .dark: return "Giao diện tối"
+        }
+    }
+}
+
 enum NotificationSoundMode: String, Codable, CaseIterable, Identifiable {
     case gentleChime = "gentle"
     case systemDefault = "system"
@@ -44,6 +60,23 @@ struct AppSettings: Codable, Equatable {
     var eyeDropNote: String = "Novotane Ultra"
 
     var soundMode: NotificationSoundMode = .gentleChime
+    var themeMode: AppThemeMode = .system
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        selectedPresetId = try c.decodeIfPresent(String.self, forKey: .selectedPresetId) ?? "balanced"
+        workMinutes = try c.decodeIfPresent(Double.self, forKey: .workMinutes) ?? 25.0
+        breakMinutes = try c.decodeIfPresent(Double.self, forKey: .breakMinutes) ?? 3.0
+        enableMidCycleMicroBlink = try c.decodeIfPresent(Bool.self, forKey: .enableMidCycleMicroBlink) ?? true
+        midCycleMicroBlinkMinute = try c.decodeIfPresent(Double.self, forKey: .midCycleMicroBlinkMinute) ?? 15.0
+        enableEyeDropReminders = try c.decodeIfPresent(Bool.self, forKey: .enableEyeDropReminders) ?? true
+        eyeDropTimes = try c.decodeIfPresent([String].self, forKey: .eyeDropTimes) ?? ["07:00", "11:30", "16:30", "21:00"]
+        eyeDropNote = try c.decodeIfPresent(String.self, forKey: .eyeDropNote) ?? "Novotane Ultra"
+        soundMode = try c.decodeIfPresent(NotificationSoundMode.self, forKey: .soundMode) ?? .gentleChime
+        themeMode = try c.decodeIfPresent(AppThemeMode.self, forKey: .themeMode) ?? .system
+    }
 
     static func load() -> AppSettings {
         guard let data = UserDefaults.standard.data(forKey: "bm_settings_v1"),
