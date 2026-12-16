@@ -57,6 +57,14 @@ struct SettingsView: View {
                     }
                 }
 
+                Section(header: Text("Giao diện")) {
+                    Picker("Chế độ giao diện", selection: $viewModel.settings.themeMode) {
+                        ForEach(AppThemeMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
+                    }
+                }
+
                 Section(header: Text("Âm thanh & Thông báo khóa màn hình")) {
                     Picker("Âm thanh thông báo", selection: $viewModel.settings.soundMode) {
                         ForEach(NotificationSoundMode.allCases) { mode in

@@ -2,23 +2,39 @@ import SwiftUI
 
 struct TimerView: View {
     @EnvironmentObject private var viewModel: BlinkMoveViewModel
+    @Environment(\.colorScheme) private var colorScheme
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: 10),
         GridItem(.flexible(), spacing: 10)
     ]
 
+    private var isLight: Bool { colorScheme == .light }
+
     private var accentColor: Color {
         switch viewModel.phase {
         case .idle:
-            return Color(red: 0.06, green: 0.73, blue: 0.51)
+            return isLight
+                ? Color(red: 0.02, green: 0.59, blue: 0.41)
+                : Color(red: 0.06, green: 0.73, blue: 0.51)
         case .working:
-            return viewModel.remainingSeconds <= 120
-                ? Color(red: 0.96, green: 0.62, blue: 0.04)
+            if viewModel.remainingSeconds <= 120 {
+                return isLight
+                    ? Color(red: 0.85, green: 0.47, blue: 0.02)
+                    : Color(red: 0.96, green: 0.62, blue: 0.04)
+            }
+            return isLight
+                ? Color(red: 0.02, green: 0.59, blue: 0.41)
                 : Color(red: 0.06, green: 0.73, blue: 0.51)
         case .onBreak:
-            return Color(red: 0.05, green: 0.65, blue: 0.91)
+            return isLight
+                ? Color(red: 0.01, green: 0.52, blue: 0.78)
+                : Color(red: 0.05, green: 0.65, blue: 0.91)
         }
+    }
+
+    private var accentButtonTextColor: Color {
+        isLight ? .white : .black
     }
 
     private var phaseTitle: String {
@@ -52,7 +68,7 @@ struct TimerView: View {
                             Text(viewModel.formattedClock())
                                 .font(.system(size: 46, weight: .bold, design: .rounded))
                                 .monospacedDigit()
-                                .foregroundColor(.white)
+                                .foregroundColor(.primary)
 
                             if viewModel.phase == .working && viewModel.settings.enableMidCycleMicroBlink && viewModel.settings.workMinutes > viewModel.settings.midCycleMicroBlinkMinute {
                                 Text(viewModel.microBlinkFired
@@ -77,7 +93,7 @@ struct TimerView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("LÀM NGAY TRONG LÚC NGHỈ")
                                 .font(.caption.weight(.bold))
-                                .foregroundColor(Color(red: 0.05, green: 0.65, blue: 0.91))
+                                .foregroundColor(accentColor)
                             Text("1. Nhìn xa >6 m & chớp mắt chậm 20 giây")
                             Text("2. Đứng dậy đi lại, xoay vai/duỗi lưng (phòng trĩ)")
                             Text("3. Uống 1 ngụm nước — KHÔNG cầm điện thoại!")
@@ -99,7 +115,7 @@ struct TimerView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
                                     .background(accentColor)
-                                    .foregroundColor(.black)
+                                    .foregroundColor(accentButtonTextColor)
                                     .cornerRadius(14)
                             }
 
@@ -110,7 +126,7 @@ struct TimerView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
                                     .background(Color(.secondarySystemBackground))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.primary)
                                     .cornerRadius(14)
                             }
 
@@ -120,8 +136,10 @@ struct TimerView: View {
                                     .font(.subheadline.weight(.bold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color(red: 0.96, green: 0.62, blue: 0.04))
-                                    .foregroundColor(.black)
+                                    .background(isLight
+                                                ? Color(red: 0.85, green: 0.47, blue: 0.02)
+                                                : Color(red: 0.96, green: 0.62, blue: 0.04))
+                                    .foregroundColor(accentButtonTextColor)
                                     .cornerRadius(14)
                             }
 
@@ -131,7 +149,7 @@ struct TimerView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
                                     .background(accentColor)
-                                    .foregroundColor(.black)
+                                    .foregroundColor(accentButtonTextColor)
                                     .cornerRadius(14)
                             }
                         }
@@ -150,7 +168,7 @@ struct TimerView: View {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(preset.name)
                                             .font(.subheadline.weight(.semibold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(.primary)
                                         Text(preset.subtitle)
                                             .font(.caption)
                                             .foregroundColor(isSelected ? accentColor : .secondary)

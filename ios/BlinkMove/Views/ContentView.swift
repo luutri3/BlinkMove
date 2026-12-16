@@ -3,6 +3,14 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var viewModel: BlinkMoveViewModel
 
+    private var preferredScheme: ColorScheme? {
+        switch viewModel.settings.themeMode {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+
     var body: some View {
         TabView {
             TimerView()
@@ -20,7 +28,7 @@ struct ContentView: View {
                     Label("Cài đặt", systemImage: "gearshape.fill")
                 }
         }
-        .accentColor(Color(red: 0.06, green: 0.73, blue: 0.51))
-        .preferredColorScheme(.dark)
+        .accentColor(Color(red: 0.02, green: 0.59, blue: 0.41))
+        .preferredColorScheme(preferredScheme)
     }
 }
